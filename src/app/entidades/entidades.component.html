@@ -1,126 +1,185 @@
-<!-- @for(entidad of entidadesService.entidades(); track entidad.id){
-    {{entidad.nombre}}
-} -->
+<p-toast />
+<p-confirmDialog />
+
 <p-card header="Entidades">
 
-    <p-toast />
-    <p-toolbar styleClass="mb-4 gap-2">
-        <ng-template pTemplate="left">
-            <p-button 
-                severity="success" 
-                label="Nueva" 
-                icon="pi pi-plus" 
-                class="mr-2" 
-                (onClick)="openNew()" />
-            <p-button 
-                severity="danger" 
-                label="Eliminar" 
-                icon="pi pi-trash" badge="{{selectedEntidades.length}}" 
-                />
-        </ng-template>
-    
-        <ng-template pTemplate="right">
-        </ng-template>
-    </p-toolbar>
-    <p-table
-        #dt
-        [value]="entidadesService.entidades()"
-        [rows]="10"
-        [paginator]="true"
-        [globalFilterFields]="['name', 'country.name', 'representative.name', 'status']"
-        [tableStyle]="{ 'min-width': '75rem' }"
-        [rowHover]="true"
-        dataKey="id"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-        [showCurrentPageReport]="true"
-        [loading]="entidadesService.loading()"
-        [(selection)]="selectedEntidades" 
-    >
-        <ng-template pTemplate="caption">
-            <div class="flex align-items-center justify-content-between">
-                <h5 class="m-0">Lista de entidades</h5>
-                <span class="p-input-icon-left">
-                    <i class="pi pi-search"></i>
-                    <input 
-                        pInputText 
-                        type="text" 
-                        class="fietext-base text-color surface-overlay p-2 border-1 border-solid surface-border border-round appearance-none outline-none focus:border-primary w-fullld"
-                        placeholder="Search..." />
-                </span>
-            </div>
-        </ng-template>
-        <ng-template pTemplate="header">
-            <tr>
-                <th style="width: 4rem">
-                    <p-tableHeaderCheckbox />
-                </th>
-                <th pSortableColumn="nombre" style="min-width:15rem">
-                    Nombre <p-sortIcon field="nombre" />
-                </th>
-                <th>
-                    Nit
-                </th>
-                <th pSortableColumn="telefono">
-                    Teléfono <p-sortIcon field="telefono" />
-                </th>
-                <th pSortableColumn="direccion" style="min-width:10rem">
-                    Dirección <p-sortIcon field="direccion" />
-                </th>
-                <th>
-                    Opciones
-                </th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-entidad>
-            <tr>
-                <td>
-                    <p-tableCheckbox [value]="entidad" />
-                </td>
-                <td>
-                    {{ entidad.nombre }}
-                </td>
-                <td>
-                    {{ entidad.nit }}
-                </td>
-                <td>
-                    {{ entidad.telefono }}
-                </td>
-                <td>
-                    {{ entidad.direccion }}
-                </td>
-                <td>
-                    <p-button 
-                     
-                        icon="pi pi-pencil" 
-                        class="mr-2" 
-                        [rounded]="true" 
-                        [outlined]="true" 
-                        severity="success" 
-                        (onClick)="edit(entidad)" />
-                    <p-button 
-                     
-                        icon="pi pi-trash" 
-                        class="mr-2" 
-                        severity="danger" 
-                        [rounded]="true" 
-                        [outlined]="true" 
-                        (onClick)="entidadesService.delete(entidad)" />
-                    <p-button 
-                     
-                        icon="pi pi-users" 
-                        severity="info" 
-                        [rounded]="true" 
-                        [outlined]="true" 
-                        />
+  <p-toolbar styleClass="mb-4 gap-2">
+    <ng-template pTemplate="left">
+      <p-button
+        severity="success"
+        label="Nueva"
+        icon="pi pi-plus"
+        class="mr-2"
+        (onClick)="openNew()" />
+      <p-button
+        severity="danger"
+        label="Eliminar"
+        icon="pi pi-trash"
+        [badge]="selectedEntidades.length > 0 ? selectedEntidades.length.toString() : ''"
+        [disabled]="selectedEntidades.length === 0"
+        (onClick)="confirmDeleteSelected()" />
+    </ng-template>
+  </p-toolbar>
 
-                </td>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="summary">
-            <div class="flex align-items-center justify-content-between">
-                Total {{ total() }} entidades.
-            </div>
-        </ng-template>
-    </p-table>
+  <p-table
+    #dt
+    [value]="entidadesService.entidades()"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['nombre','nit','telefono','direccion','email']"
+    [tableStyle]="{ 'min-width': '75rem' }"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} entidades"
+    [showCurrentPageReport]="true"
+    [loading]="entidadesService.loading()"
+    [(selection)]="selectedEntidades">
 
+    <ng-template pTemplate="caption">
+      <div class="flex align-items-center justify-content-between">
+        <h5 class="m-0">Lista de entidades</h5>
+        <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="text"
+            (input)="dt.filterGlobal($any($event.target).value, 'contains')"
+            placeholder="Buscar..." />
+        </span>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th style="width: 4rem"><p-tableHeaderCheckbox /></th>
+        <th pSortableColumn="nombre" style="min-width:15rem">Nombre <p-sortIcon field="nombre" /></th>
+        <th pSortableColumn="nit">Nit <p-sortIcon field="nit" /></th>
+        <th pSortableColumn="telefono">Teléfono <p-sortIcon field="telefono" /></th>
+        <th pSortableColumn="direccion" style="min-width:10rem">Dirección <p-sortIcon field="direccion" /></th>
+        <th>Email</th>
+        <th style="min-width:10rem">Opciones</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-entidad>
+      <tr>
+        <td><p-tableCheckbox [value]="entidad" /></td>
+        <td>{{ entidad.nombre }}</td>
+        <td>{{ entidad.nit }}</td>
+        <td>{{ entidad.telefono }}</td>
+        <td>{{ entidad.direccion }}</td>
+        <td>{{ entidad.email }}</td>
+        <td>
+          <p-button
+            icon="pi pi-pencil"
+            class="mr-2"
+            [rounded]="true"
+            [outlined]="true"
+            severity="success"
+            (onClick)="edit(entidad)" />
+          <p-button
+            icon="pi pi-trash"
+            class="mr-2"
+            severity="danger"
+            [rounded]="true"
+            [outlined]="true"
+            (onClick)="confirmDelete(entidad)" />
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="summary">
+      <div class="flex align-items-center justify-content-between">
+        Total {{ total() }} entidades.
+      </div>
+    </ng-template>
+
+  </p-table>
 </p-card>
+
+<!-- MODAL FORMULARIO -->
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '500px' }"
+  [header]="isEditing() ? 'Editar Entidad' : 'Nueva Entidad'">
+
+  <form [formGroup]="form">
+
+    <div class="field mb-3">
+      <label for="nombre" class="block font-medium mb-1">Nombre <span class="text-red-500">*</span></label>
+      <input
+        id="nombre"
+        type="text"
+        pInputText
+        formControlName="nombre"
+        class="w-full"
+        [ngClass]="{'ng-invalid ng-dirty': isInvalid('nombre')}" />
+      <small class="p-error block mt-1" *ngIf="isInvalid('nombre')">{{ getError('nombre') }}</small>
+    </div>
+
+    <div class="field mb-3">
+      <label for="nit" class="block font-medium mb-1">NIT <span class="text-red-500">*</span></label>
+      <input
+        id="nit"
+        type="text"
+        pInputText
+        formControlName="nit"
+        class="w-full"
+        [ngClass]="{'ng-invalid ng-dirty': isInvalid('nit')}" />
+      <small class="p-error block mt-1" *ngIf="isInvalid('nit')">{{ getError('nit') }}</small>
+    </div>
+
+    <div class="field mb-3">
+      <label for="telefono" class="block font-medium mb-1">Teléfono <span class="text-red-500">*</span></label>
+      <input
+        id="telefono"
+        type="text"
+        pInputText
+        formControlName="telefono"
+        class="w-full"
+        [ngClass]="{'ng-invalid ng-dirty': isInvalid('telefono')}" />
+      <small class="p-error block mt-1" *ngIf="isInvalid('telefono')">{{ getError('telefono') }}</small>
+    </div>
+
+    <div class="field mb-3">
+      <label for="direccion" class="block font-medium mb-1">Dirección <span class="text-red-500">*</span></label>
+      <input
+        id="direccion"
+        type="text"
+        pInputText
+        formControlName="direccion"
+        class="w-full"
+        [ngClass]="{'ng-invalid ng-dirty': isInvalid('direccion')}" />
+      <small class="p-error block mt-1" *ngIf="isInvalid('direccion')">{{ getError('direccion') }}</small>
+    </div>
+
+    <div class="field mb-3">
+      <label for="email" class="block font-medium mb-1">Email <span class="text-red-500">*</span></label>
+      <input
+        id="email"
+        type="email"
+        pInputText
+        formControlName="email"
+        class="w-full"
+        [ngClass]="{'ng-invalid ng-dirty': isInvalid('email')}" />
+      <small class="p-error block mt-1" *ngIf="isInvalid('email')">{{ getError('email') }}</small>
+    </div>
+
+  </form>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancelar"
+      icon="pi pi-times"
+      severity="secondary"
+      (onClick)="dialogVisible.set(false)" />
+    <p-button
+      label="Guardar"
+      icon="pi pi-check"
+      (onClick)="save()" />
+  </ng-template>
+
+</p-dialog>
