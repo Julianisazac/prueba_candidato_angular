@@ -12,3 +12,48 @@ body {
   font-family: var(--font-family);
   background-color: #eef2f7;
 }
+
+.p-sortable-column .p-column-title {
+  display: inline;
+}
+
+.p-sortable-column .p-sortable-column-icon {
+  display: inline;
+  margin-left: 4px;
+  vertical-align: middle;
+  font-size: 0.75rem;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background-color: #f1f5f9;
+  color: #1e3a5f;
+  font-weight: 700;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background-color: #f0f7ff !important;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  font-size: 0.875rem;
+  padding: 0.65rem 1rem;
+}
+
+.p-card .p-card-body {
+  padding: 1.25rem;
+}
+
+.p-card .p-card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.p-toolbar {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 0 1rem 0 !important;
+}
